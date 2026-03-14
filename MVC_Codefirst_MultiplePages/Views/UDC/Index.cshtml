@@ -1,0 +1,91 @@
+﻿@model MVC_Codefirst_MultiplePages.Models.UDCViewModel
+
+
+<form asp-action="@(ViewBag.FormRequest == "Add" ? "Add" : "Update")" asp-controller="UDC">
+
+    <div>
+        @Html.HiddenFor(Model => Model.Id)
+    </div>
+    <div class="mt-4">
+        @Html.LabelFor(Model => Model.Value, new{ @class="form-label"})
+        @Html.TextBoxFor(Model => Model.Value, new { @class = "form-control" })
+    </div>
+
+    <div class="mt-4">
+        @Html.LabelFor(Model =>Model.Description, new{@class="form-label"})
+        @Html.TextBoxFor(Model=>Model.Description, new{@class="form-control"})
+    </div>
+
+    <div class="mt-4">
+        @Html.CheckBoxFor(Model => Model.IsParent, new { @class = "form-check-input" })
+        @Html.LabelFor(Model=>Model.IsParent, new{@class="form-label"})
+    </div>
+
+    <div class="mt-4">
+        @Html.LabelFor(Model=>Model.ParentId, new{@class="form-label"})
+        @Html.DropDownListFor(Model=>Model.ParentId, Model.Parents, "--Select parent--", new{@class="form-control"})
+    </div>
+
+    <div class="mt-4">
+        <button class="btn btn-primary" type="submit">Submit</button>
+    </div>
+
+</form>
+
+    <hr />
+
+        <div class="">
+            <div class="text-center">
+                <h1>UDC Master</h1>
+            </div>
+            <div>
+                <table id="_UDCMaster"></table>
+            </div>
+        </div>
+
+
+        @section Scripts{
+            <script>
+                $(document).ready(function() {
+            getDatatable();
+        });
+
+        function getDatatable(){
+            $('#_UDCMaster').DataTable().destroy();
+            $('#_UDCMaster').DataTable({
+            "dom": 'Blfrtip',
+            "serverSide": false,
+
+            "ordering": false,
+            "filter": false,
+
+                "ajax":{
+                    "url": "/UDC/getData",
+                    "type": "GET",
+                    "datatype": "json"
+                },
+                "columns":[{"data": "id", "title" : "Id"},
+                    {"data": "value", "title" : "Value"},
+                    {"data": "description", "title" : "Description"},
+                    {"data": "isParent", "title" : "Is Parent"},
+                    {"data": "parent", "title" : "Parent"},
+                            {
+                "data": "id",
+                "sClass": "center",
+                "mRender": function (data, type, full) {
+        return '<a class="btn btn-danger" href="/UDC/Delete?id=' + data + '">Change</a> / <a class="btn btn-primary" href="/UDC/Update?id=' + data +    ' ">Update</a>';
+                }
+            }
+                ],
+                "columnDefs": [
+                {
+                    "targets": "_all",
+                    "className": "text-center",
+                    "autoWidth": true
+                }],
+                "lengthMenu": [[5, 10, 20, 40], [5, 10, 20, 40]],
+            });
+
+        }
+            </script>
+        }

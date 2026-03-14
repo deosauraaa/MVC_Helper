@@ -1,0 +1,146 @@
+﻿
+
+<input type="hidden" name="id" id="id" />
+
+<div class="mt-4">
+    <label class="form-label">Name of school</label>
+    <input type="text" name="name" class="form-control" id="name" />
+</div>
+
+<div class="mt-4">
+    <label class="form-label">Description</label>
+    <input type="text" name="description" class="form-control" id="description" />
+</div>
+
+<div class="mt-4">
+    <button type="button" class="btn btn-primary" onclick="OnSubmit()">Submit</button>
+</div>
+
+<hr />
+
+<table id="SchoolTable">
+
+</table>
+
+@section scripts{
+    <script>
+
+        $(document).ready(function() {
+            getDatatable();
+        });
+
+        function getDatatable(){
+            $('#SchoolTable').DataTable().destroy();
+            $('#SchoolTable').DataTable({
+            "dom": 'Blfrtip',
+            "serverSide": false,
+
+            "ordering": false,
+            "filter": false,
+
+                "ajax":{
+                    "url": "/School/GetData",
+                    "type": "GET",
+                    "datatype": "json"
+                },
+                "columns":[{"data": "id", "title" : "Id"},
+                    {"data": "name", "title" : "School name"},
+                    {"data": "description", "title" : "Description"},
+                            {
+                "data": "id",
+                "sClass": "center",
+                "mRender": function (data, type, full) {
+        return '<a class="btn btn-danger"  href="javascript:void(0)" onclick="deleteSchool('+data+');">Delete</a> / <a class="btn btn-primary" href="javascript:void(0)" onclick= "toUpdateForm('+data+')" >Update</a>';
+                }
+            }
+                ],
+                "columnDefs": [
+                {
+                    "targets": "_all",
+                    "className": "text-center",
+                    "autoWidth": true
+                }],
+                "lengthMenu": [[5, 10, 20, 40], [5, 10, 20, 40]],
+            });
+
+        }
+
+
+        function OnSubmit(){
+            //AJAX syntax START xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+            $.ajax({
+                url:'/School/Add',
+                data:{
+                Id : $('#id').val(),
+                Name : $('#name').val().trim(),
+                Description : $('#description').val()
+            },
+            type:'POST',
+            success: function(response){
+                if(response.result){
+                    alert(response.message);
+                    clearForm();
+                    getDatatable();    //For reloding datatle after add
+                }else{
+                    alert(response.message);
+                }
+            },
+            error: function(err){
+                console.log(err);
+            }
+
+            });
+            //AJAX syntax END xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+        }
+
+        function deleteSchool(id){
+            $.ajax({
+                url: '/School/Delete',
+                data: {Id: id},
+                type: 'POST',
+                success: function(response){
+                    if(response.result){
+                        alert(response.message);
+                        getDatatable();
+                    }else{
+                        alert(response.message);
+                    }
+                },
+                error: function(err){
+                    alert(err);
+                }
+            });
+        }
+
+        function toUpdateForm(id){
+            $.ajax({
+                url:'/School/Update',
+                data:{Id: id},
+                type:'POST',
+                success: function(response){
+                    if(response.result){
+                        //console.log(response.data);
+                        $('#id').val(response.data.id);
+                        $('#name').val(response.data.name);
+                        $('#description').val(response.data.description);
+                    }else{
+                        console.log(response.message);
+                    }
+                },
+                error: function(err){
+                    alert(err);
+                }
+            });
+        }
+
+        function clearForm(){
+
+               $('#id').val('');
+               $('#name').val('');
+               $('#description').val('');
+
+        }
+
+    </script>
+}

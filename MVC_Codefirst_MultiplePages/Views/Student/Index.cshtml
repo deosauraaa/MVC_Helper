@@ -1,0 +1,60 @@
+﻿
+
+<h1>STUDENTS</h1>
+
+
+<table id="StudentTable">
+    <thead></thead>
+    <tbody></tbody>
+</table>
+<hr />
+<div>
+    <a href="/Student/Add" class="btn btn-primary"> Add student</a>
+</div>
+
+
+@section Scripts{
+    <script>
+            $(document).ready(function() {
+            getDatatable();
+        });
+
+        function getDatatable(){
+            $('#StudentTable').DataTable({
+            "dom": 'Blfrtip',
+            "serverSide": false,
+
+            "ordering": false,
+            "filter": false,
+
+                "ajax":{
+                    "url": "/Student/getData",
+                    "type": "GET",
+                    "datatype": "json"
+                },
+                "columns":[{"data": "id", "title" : "Id"},
+                    {"data": "name", "title" : "Name"},
+                    {"data": "phone", "title" : "Phone"},
+                    {"data": "email", "title" : "Email"},
+                    {"data": "schoolName", "title" : "School Name"},
+                    {"data": "subjectsSelected", "title":"Subjects"},
+                            {
+                "data": "id",
+                "sClass": "center",
+                "mRender": function (data, type, full) {
+        return '<a class="btn btn-danger" href="Student/Delete?id=' + data + '">Change</a> / <a class="btn btn-primary" href="Edit?id=' + data +    ' ">Update</a>';
+                }
+            }
+                ],
+                "columnDefs": [
+                {
+                    "targets": "_all",
+                    "className": "text-center",
+                    "autoWidth": true
+                }],
+                "lengthMenu": [[5, 10, 20, 40], [5, 10, 20, 40]],
+            });
+
+        }
+    </script>
+}

@@ -1,0 +1,44 @@
+﻿@model MVC_Codefirst_MultiplePages.Models.StudentViewModel
+
+<form action="@(ViewBag.AddUpdate == "Add" ? "Add" : "Edit")" method="post">
+
+    <h1>@(ViewBag.AddUpdate == "Add" ? "Add Student" : "Edit Student")</h1>
+
+    <input type="hidden" id="id" name="id" asp-for="Id">
+
+    <div class="mt-4">
+        <label class="form-label">Name</label>
+        <input type="text" name="name" class="form-control" asp-for="Name" />
+    </div>
+
+    <div class="mt-4">
+        <label class="form-label">Phone</label>
+        <input type="number" name="phone" class="form-control" asp-for="Phone" />
+    </div>
+
+    <div class="mt-4">
+        <label class="form-label">Email</label>
+        <input type="text" name="email" class="form-control" asp-for="Email" />
+    </div>
+
+    <div class="mt-4">
+        <label class="form-label">School</label>
+        <select class="form-control" asp-for="SchoolId" asp-items="Model.Schools">
+            <option value="0">--Select school--</option>
+        </select>
+    </div>
+
+    <div class="mt-4">
+        @Html.LabelFor(Model => Model.Subjects, new{@class="form-label"})
+        @Html.ListBoxFor(Model => Model.Subjects, Model.SubjectList, new { @class = "form-control", size = "6" })
+    </div>
+
+    <div class="mt-4">
+        <input type="checkbox" class="form-check-input" id="IsSubscribed" asp-for="IsSubscribed" />
+        <label class="form-check-label" for="IsSubscribed">Subscribed</label>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+</form>
